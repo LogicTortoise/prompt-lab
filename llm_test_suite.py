@@ -214,9 +214,6 @@ AI Response:
 Validation Requirements:
 {test_result.validation_requirements}
 
-System Prompt Used:
-{test_prompt.get('system_prompt', 'No system prompt provided')}
-
 Please evaluate the response and provide:
 1. A score from 1 to 5 where:
    - 1: Completely fails to meet requirements
