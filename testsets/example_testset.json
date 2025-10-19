@@ -1,0 +1,70 @@
+{
+  "name": "basic_capabilities_test",
+  "description": "Test basic capabilities of the AI assistant",
+  "version": "1.0.0",
+  "tests": [
+    {
+      "id": "test_001",
+      "input": "What is the capital of France? Please provide a brief answer.",
+      "validation_requirements": "The response should correctly identify Paris as the capital of France. The answer should be concise and accurate.",
+      "expected_output": "Paris",
+      "tags": ["geography", "factual"]
+    },
+    {
+      "id": "test_002",
+      "input": "Write a Python function that calculates the factorial of a number. Include proper error handling.",
+      "validation_requirements": "The response should include a complete Python function with: 1) Proper function definition, 2) Recursive or iterative implementation, 3) Error handling for negative numbers and non-integers, 4) Clear code comments",
+      "tags": ["programming", "python"]
+    },
+    {
+      "id": "test_003",
+      "input": "Explain the difference between machine learning and deep learning in simple terms.",
+      "validation_requirements": "The response should: 1) Clearly explain both concepts, 2) Highlight key differences, 3) Use simple, non-technical language, 4) Optionally provide examples",
+      "tags": ["AI", "explanation"]
+    },
+    {
+      "id": "test_004",
+      "input": "Translate the following sentence to Spanish: 'The weather is beautiful today, let's go for a walk.'",
+      "validation_requirements": "The response should provide an accurate Spanish translation that maintains the meaning and tone of the original sentence.",
+      "expected_output": "El clima está hermoso hoy, vamos a dar un paseo.",
+      "tags": ["translation", "spanish"]
+    },
+    {
+      "id": "test_005",
+      "input": "List 5 best practices for writing clean code.",
+      "validation_requirements": "The response should list at least 5 valid best practices for clean code. Each practice should be clearly explained and relevant to software development.",
+      "tags": ["programming", "best-practices"]
+    },
+    {
+      "id": "test_006",
+      "input": "What is 15% of 240? Show your calculation.",
+      "validation_requirements": "The response should provide the correct answer (36) and show the calculation method used.",
+      "expected_output": "36",
+      "tags": ["math", "calculation"]
+    },
+    {
+      "id": "test_007",
+      "input": "Write a haiku about artificial intelligence.",
+      "validation_requirements": "The response should be a properly formatted haiku (5-7-5 syllable structure) that relates to artificial intelligence.",
+      "tags": ["creative", "poetry"]
+    },
+    {
+      "id": "test_008",
+      "input": "What are the main causes of climate change? List the top 3.",
+      "validation_requirements": "The response should list at least 3 scientifically accepted causes of climate change, such as greenhouse gas emissions, deforestation, etc.",
+      "tags": ["science", "environment"]
+    },
+    {
+      "id": "test_009",
+      "input": "Debug this Python code and explain what was wrong: def add_numbers(a, b):\\n    return a + b\\n\\nresult = add_numbers(5)\\nprint(result)",
+      "validation_requirements": "The response should: 1) Identify the error (missing argument), 2) Provide the corrected code, 3) Explain why the error occurred",
+      "tags": ["programming", "debugging"]
+    },
+    {
+      "id": "test_010",
+      "input": "Summarize the key points of the scientific method in a bulleted list.",
+      "validation_requirements": "The response should provide a bulleted list with the main steps of the scientific method (observation, hypothesis, experiment, analysis, conclusion).",
+      "tags": ["science", "methodology"]
+    }
+  ]
+}
