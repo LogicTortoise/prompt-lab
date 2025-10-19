@@ -214,18 +214,35 @@ class OpenRouterClient:
             stream: 流式响应生成器
 
         Returns:
-            完整的响应文本
+            完整的响应文本（包括错误信息）
+
+        Raises:
+            RuntimeError: 当流中出现错误时
         """
         full_text = ""
+        error_encountered = False
+
         for chunk in stream:
             if chunk.type == 'content' and chunk.content:
                 full_text += chunk.content
                 print(chunk.content, end='', flush=True)  # 实时打印
             elif chunk.type == 'error':
+                error_msg = f"\n[ERROR]: {chunk.content}"
                 logger.error(f"Stream error: {chunk.content}")
+                print(error_msg, flush=True)  # 输出错误到控制台
+                full_text += error_msg  # 将错误信息添加到返回文本中
+                error_encountered = True
                 break
+            elif chunk.type == 'finish':
+                logger.debug(f"Stream finished: {chunk.finish_reason}")
 
         print()  # 换行
+
+        # 如果遇到错误，可以选择抛出异常
+        if error_encountered and full_text.startswith("\n[ERROR]:"):
+            # 如果只有错误信息没有正常内容，抛出异常
+            raise RuntimeError(f"Stream processing failed: {chunk.content}")
+
         return full_text
 
 
