@@ -87,8 +87,9 @@ python3 llm_test_suite.py --prompt prompts/example_prompt.json --testset testset
 prompt-lab/
 ├── openrouter_client.py    # OpenRouter客户端（支持流式响应）
 ├── llm_test_suite.py        # 主测试框架
-├── report_server.py         # 报告查看服务器
-├── report_viewer.html       # Web报告查看器
+├── report_server.py         # HTTP服务器（提供API和静态文件服务）
+├── prompt_manager.html      # Prompt & Testset 管理界面
+├── report_viewer.html       # 测试报告查看器
 ├── restart.sh               # 服务重启脚本
 ├── prompts/                 # Prompt配置文件目录
 │   ├── example_prompt.json  # 示例prompt配置
@@ -172,23 +173,47 @@ prompt-lab/
 - 分数分布
 - 详细的测试结果
 
-## 报告查看器
+## Web管理界面
 
-本项目提供了一个Web界面的报告查看器，可以更直观地查看测试结果。
+本项目提供了两个Web界面，帮助您更好地管理和查看测试内容。
 
-### 启动报告服务
+### 启动服务
 
 ```bash
 # 启动服务器
 python3 report_server.py
 
-# 或使用重启脚本
+# 或使用重启脚本（推荐）
 ./restart.sh
 ```
 
 服务器将在 `http://localhost:8888` 启动。
 
-### 查看报告
+### 1. Prompt & Testset 管理器
+
+打开浏览器访问：
+```
+http://localhost:8888/prompt_manager.html
+```
+
+功能特性：
+- 📝 **Prompt 管理**
+  - 查看所有 Prompt 配置
+  - 新建和编辑 Prompt
+  - 实时查看 Prompt 详情
+- 🧪 **Testset 管理**
+  - 查看与 Prompt 相关的 Testset
+  - 新建和编辑 Testset
+  - JSON 格式编辑器
+- 📊 **关联报告**
+  - 查看每个 Prompt 的测试报告
+  - 一键跳转到详细报告
+- 🎨 **直观界面**
+  - 左右分栏布局
+  - 实时保存和更新
+  - 美观的卡片式展示
+
+### 2. 测试报告查看器
 
 打开浏览器访问：
 ```

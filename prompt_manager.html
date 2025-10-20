@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt & Testset 管理器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            min-height: calc(100vh - 40px);
+        }
+
+        .sidebar {
+            width: 300px;
+            background: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .sidebar-header h2 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .btn-new-prompt {
+            width: 100%;
+            padding: 10px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-new-prompt:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .prompt-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .prompt-item {
+            padding: 15px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .prompt-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .prompt-item.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .prompt-item-name {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .prompt-item-desc {
+            font-size: 12px;
+            color: #6c757d;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .content-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 150px;
+            font-family: 'Monaco', 'Courier New', monospace;
+        }
+
+        .testset-list,
+        .report-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .testset-card,
+        .report-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .testset-card:hover,
+        .report-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .card-meta {
+            font-size: 12px;
+            color: #6c757d;
+            margin-bottom: 4px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #667eea;
+            color: white;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6c757d;
+        }
+
+        .readonly {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+        }
+
+        .json-editor {
+            font-family: 'Monaco', 'Courier New', monospace;
+            min-height: 300px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>📝 Prompt 列表</h2>
+                <button class="btn-new-prompt" onclick="showNewPromptModal()">+ 新建 Prompt</button>
+            </div>
+            <div class="prompt-list" id="promptList">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <p>加载中...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <div class="empty-state" style="padding-top: 100px;">
+                <div class="empty-state-icon">👈</div>
+                <h3>选择一个 Prompt</h3>
+                <p>从左侧列表选择一个 Prompt 来查看详情</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- New/Edit Prompt Modal -->
+    <div class="modal" id="promptModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="promptModalTitle">新建 Prompt</h2>
+                <button class="btn-close" onclick="closePromptModal()">×</button>
+            </div>
+            <div id="promptAlert"></div>
+            <form id="promptForm" onsubmit="savePrompt(event)">
+                <div class="form-group">
+                    <label class="form-label">文件名</label>
+                    <input type="text" class="form-input" id="promptFilename" required placeholder="example_prompt.json">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">名称 *</label>
+                    <input type="text" class="form-input" id="promptName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">描述 *</label>
+                    <input type="text" class="form-input" id="promptDescription" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">System Prompt *</label>
+                    <textarea class="form-textarea" id="promptSystemPrompt" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">模型 *</label>
+                    <input type="text" class="form-input" id="promptModel" required placeholder="openai/gpt-4o">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Temperature</label>
+                    <input type="number" class="form-input" id="promptTemperature" step="0.1" min="0" max="2" value="0.7">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Max Tokens</label>
+                    <input type="number" class="form-input" id="promptMaxTokens" min="1" value="4096">
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-success">保存</button>
+                    <button type="button" class="btn btn-secondary" onclick="closePromptModal()">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Testset Modal -->
+    <div class="modal" id="testsetModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="testsetModalTitle">编辑 Testset</h2>
+                <button class="btn-close" onclick="closeTestsetModal()">×</button>
+            </div>
+            <div id="testsetAlert"></div>
+            <form id="testsetForm" onsubmit="saveTestset(event)">
+                <div class="form-group">
+                    <label class="form-label">文件名</label>
+                    <input type="text" class="form-input" id="testsetFilename" required readonly class="readonly">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">JSON 内容</label>
+                    <textarea class="form-textarea json-editor" id="testsetContent" required></textarea>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-success">保存</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeTestsetModal()">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const serverUrl = 'http://localhost:8888';
+        let currentPrompt = null;
+        let allPrompts = [];
+        let allTestsets = [];
+
+        // 加载所有prompts
+        async function loadPrompts() {
+            try {
+                const response = await fetch(`${serverUrl}/api/prompts`);
+                const data = await response.json();
+                allPrompts = data.prompts || [];
+                displayPrompts(allPrompts);
+            } catch (error) {
+                console.error('Error loading prompts:', error);
+                document.getElementById('promptList').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">❌</div>
+                        <p>加载失败<br>请确保服务器正在运行</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 显示prompt列表
+        function displayPrompts(prompts) {
+            const promptList = document.getElementById('promptList');
+
+            if (prompts.length === 0) {
+                promptList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <p>暂无 Prompt<br>点击上方按钮创建</p>
+                    </div>
+                `;
+                return;
+            }
+
+            promptList.innerHTML = prompts.map(prompt => `
+                <div class="prompt-item" onclick="selectPrompt('${prompt.filename}')">
+                    <div class="prompt-item-name">${prompt.name}</div>
+                    <div class="prompt-item-desc">${prompt.description}</div>
+                </div>
+            `).join('');
+        }
+
+        // 选择prompt
+        async function selectPrompt(filename) {
+            try {
+                const response = await fetch(`${serverUrl}/api/prompt/${filename}`);
+                currentPrompt = await response.json();
+                currentPrompt.filename = filename;
+
+                // 更新选中状态
+                document.querySelectorAll('.prompt-item').forEach(item => {
+                    item.classList.remove('selected');
+                });
+                event.target.closest('.prompt-item').classList.add('selected');
+
+                // 显示详情
+                await displayPromptDetails(currentPrompt);
+
+                // 加载相关的testsets和reports
+                await loadTestsetsForPrompt(currentPrompt.name);
+                await loadReportsForPrompt(currentPrompt.name);
+            } catch (error) {
+                console.error('Error loading prompt:', error);
+            }
+        }
+
+        // 显示prompt详情
+        async function displayPromptDetails(prompt) {
+            document.getElementById('mainContent').innerHTML = `
+                <div class="content-header">
+                    <h1 class="content-title">${prompt.name}</h1>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="editCurrentPrompt()">编辑 Prompt</button>
+                        <button class="btn btn-success" onclick="showNewTestsetModal()">新建 Testset</button>
+                    </div>
+                </div>
+
+                <!-- Prompt 信息 -->
+                <div class="section">
+                    <div class="section-title">📄 Prompt 信息</div>
+                    <div class="form-group">
+                        <label class="form-label">描述</label>
+                        <div style="padding: 10px; background: white; border-radius: 6px;">${prompt.description}</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">模型</label>
+                        <div style="padding: 10px; background: white; border-radius: 6px;">${prompt.model}</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">System Prompt</label>
+                        <div style="padding: 10px; background: white; border-radius: 6px; white-space: pre-wrap; font-family: monospace; max-height: 200px; overflow-y: auto;">${prompt.system_prompt}</div>
+                    </div>
+                    <div style="display: flex; gap: 20px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">Temperature</label>
+                            <div style="padding: 10px; background: white; border-radius: 6px;">${prompt.temperature || 0.7}</div>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">Max Tokens</label>
+                            <div style="padding: 10px; background: white; border-radius: 6px;">${prompt.max_tokens || 4096}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testsets -->
+                <div class="section">
+                    <div class="section-title">🧪 相关 Testsets</div>
+                    <div class="testset-list" id="testsetList">
+                        <div style="text-align: center; padding: 40px; color: #6c757d;">加载中...</div>
+                    </div>
+                </div>
+
+                <!-- Reports -->
+                <div class="section">
+                    <div class="section-title">📊 测试报告</div>
+                    <div class="report-list" id="reportList">
+                        <div style="text-align: center; padding: 40px; color: #6c757d;">加载中...</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 加载testsets
+        async function loadTestsetsForPrompt(promptName) {
+            try {
+                const response = await fetch(`${serverUrl}/api/testsets`);
+                const data = await response.json();
+                allTestsets = data.testsets || [];
+
+                // 过滤出与当前prompt名称匹配的testsets
+                const matchingTestsets = allTestsets.filter(ts =>
+                    ts.filename.includes(promptName.replace(/_/g, '_')) ||
+                    ts.name.includes(promptName)
+                );
+
+                displayTestsets(matchingTestsets);
+            } catch (error) {
+                console.error('Error loading testsets:', error);
+            }
+        }
+
+        // 显示testsets
+        function displayTestsets(testsets) {
+            const testsetList = document.getElementById('testsetList');
+
+            if (testsets.length === 0) {
+                testsetList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #6c757d;">
+                        <div style="font-size: 32px; margin-bottom: 10px;">📝</div>
+                        <p>暂无相关 Testset<br><small>点击上方按钮创建新的 Testset</small></p>
+                    </div>
+                `;
+                return;
+            }
+
+            testsetList.innerHTML = testsets.map(testset => `
+                <div class="testset-card" onclick="editTestset('${testset.filename}')">
+                    <div class="card-title">${testset.name}</div>
+                    <div class="card-meta">${testset.description || '无描述'}</div>
+                    <div style="margin-top: 8px;">
+                        <span class="badge">${testset.test_count} 个测试</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 加载reports
+        async function loadReportsForPrompt(promptName) {
+            try {
+                const response = await fetch(`${serverUrl}/api/reports/by-prompt/${promptName}`);
+                const data = await response.json();
+                displayReports(data.reports || []);
+            } catch (error) {
+                console.error('Error loading reports:', error);
+            }
+        }
+
+        // 显示reports
+        function displayReports(reports) {
+            const reportList = document.getElementById('reportList');
+
+            if (reports.length === 0) {
+                reportList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #6c757d;">
+                        <div style="font-size: 32px; margin-bottom: 10px;">📊</div>
+                        <p>暂无测试报告</p>
+                    </div>
+                `;
+                return;
+            }
+
+            reportList.innerHTML = reports.map(report => `
+                <div class="report-card" onclick="viewReport('${report.filename}')">
+                    <div class="card-title">${report.testset_name}</div>
+                    <div class="card-meta">模型: ${report.model}</div>
+                    <div class="card-meta">时间: ${new Date(report.created_at).toLocaleString()}</div>
+                    <div style="margin-top: 8px;">
+                        <span class="badge">总数: ${report.total_tests}</span>
+                        <span class="badge" style="background: #28a745;">成功: ${report.successful_tests}</span>
+                        <span class="badge" style="background: #ffc107; color: #000;">平均分: ${report.average_score.toFixed(1)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 查看报告
+        function viewReport(filename) {
+            window.open(`report_viewer.html?report=${filename}`, '_blank');
+        }
+
+        // 显示新建prompt模态框
+        function showNewPromptModal() {
+            document.getElementById('promptModalTitle').textContent = '新建 Prompt';
+            document.getElementById('promptFilename').value = '';
+            document.getElementById('promptFilename').readOnly = false;
+            document.getElementById('promptFilename').classList.remove('readonly');
+            document.getElementById('promptForm').reset();
+            document.getElementById('promptAlert').innerHTML = '';
+            document.getElementById('promptModal').classList.add('active');
+        }
+
+        // 编辑当前prompt
+        function editCurrentPrompt() {
+            if (!currentPrompt) return;
+
+            document.getElementById('promptModalTitle').textContent = '编辑 Prompt';
+            document.getElementById('promptFilename').value = currentPrompt.filename;
+            document.getElementById('promptFilename').readOnly = true;
+            document.getElementById('promptFilename').classList.add('readonly');
+            document.getElementById('promptName').value = currentPrompt.name;
+            document.getElementById('promptDescription').value = currentPrompt.description;
+            document.getElementById('promptSystemPrompt').value = currentPrompt.system_prompt;
+            document.getElementById('promptModel').value = currentPrompt.model;
+            document.getElementById('promptTemperature').value = currentPrompt.temperature || 0.7;
+            document.getElementById('promptMaxTokens').value = currentPrompt.max_tokens || 4096;
+            document.getElementById('promptAlert').innerHTML = '';
+            document.getElementById('promptModal').classList.add('active');
+        }
+
+        // 关闭prompt模态框
+        function closePromptModal() {
+            document.getElementById('promptModal').classList.remove('active');
+        }
+
+        // 保存prompt
+        async function savePrompt(event) {
+            event.preventDefault();
+
+            const filename = document.getElementById('promptFilename').value;
+            if (!filename.endsWith('.json')) {
+                showAlert('promptAlert', 'error', '文件名必须以 .json 结尾');
+                return;
+            }
+
+            const data = {
+                name: document.getElementById('promptName').value,
+                description: document.getElementById('promptDescription').value,
+                system_prompt: document.getElementById('promptSystemPrompt').value,
+                model: document.getElementById('promptModel').value,
+                temperature: parseFloat(document.getElementById('promptTemperature').value),
+                max_tokens: parseInt(document.getElementById('promptMaxTokens').value)
+            };
+
+            try {
+                const response = await fetch(`${serverUrl}/api/prompt/${filename}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    showAlert('promptAlert', 'success', 'Prompt 保存成功！');
+                    setTimeout(() => {
+                        closePromptModal();
+                        loadPrompts();
+                    }, 1000);
+                } else {
+                    const error = await response.text();
+                    showAlert('promptAlert', 'error', `保存失败: ${error}`);
+                }
+            } catch (error) {
+                showAlert('promptAlert', 'error', `保存失败: ${error.message}`);
+            }
+        }
+
+        // 显示新建testset模态框
+        async function showNewTestsetModal() {
+            if (!currentPrompt) return;
+
+            const templateTestset = {
+                testset_name: `${currentPrompt.name}_testset`,
+                description: `测试集for ${currentPrompt.name}`,
+                tests: [
+                    {
+                        id: "test_001",
+                        input: "你的测试输入",
+                        validation_requirements: "你的验证要求"
+                    }
+                ]
+            };
+
+            document.getElementById('testsetModalTitle').textContent = '新建 Testset';
+            document.getElementById('testsetFilename').value = `${currentPrompt.name}_testset.json`;
+            document.getElementById('testsetFilename').readOnly = false;
+            document.getElementById('testsetFilename').classList.remove('readonly');
+            document.getElementById('testsetContent').value = JSON.stringify(templateTestset, null, 2);
+            document.getElementById('testsetAlert').innerHTML = '';
+            document.getElementById('testsetModal').classList.add('active');
+        }
+
+        // 编辑testset
+        async function editTestset(filename) {
+            try {
+                const response = await fetch(`${serverUrl}/api/testset/${filename}`);
+                const data = await response.json();
+
+                document.getElementById('testsetModalTitle').textContent = '编辑 Testset';
+                document.getElementById('testsetFilename').value = filename;
+                document.getElementById('testsetFilename').readOnly = true;
+                document.getElementById('testsetFilename').classList.add('readonly');
+                document.getElementById('testsetContent').value = JSON.stringify(data, null, 2);
+                document.getElementById('testsetAlert').innerHTML = '';
+                document.getElementById('testsetModal').classList.add('active');
+            } catch (error) {
+                console.error('Error loading testset:', error);
+            }
+        }
+
+        // 关闭testset模态框
+        function closeTestsetModal() {
+            document.getElementById('testsetModal').classList.remove('active');
+        }
+
+        // 保存testset
+        async function saveTestset(event) {
+            event.preventDefault();
+
+            const filename = document.getElementById('testsetFilename').value;
+            const content = document.getElementById('testsetContent').value;
+
+            try {
+                const data = JSON.parse(content);
+
+                const response = await fetch(`${serverUrl}/api/testset/${filename}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    showAlert('testsetAlert', 'success', 'Testset 保存成功！');
+                    setTimeout(() => {
+                        closeTestsetModal();
+                        if (currentPrompt) {
+                            loadTestsetsForPrompt(currentPrompt.name);
+                        }
+                    }, 1000);
+                } else {
+                    const error = await response.text();
+                    showAlert('testsetAlert', 'error', `保存失败: ${error}`);
+                }
+            } catch (error) {
+                showAlert('testsetAlert', 'error', `JSON 格式错误: ${error.message}`);
+            }
+        }
+
+        // 显示提示信息
+        function showAlert(elementId, type, message) {
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-error';
+            document.getElementById(elementId).innerHTML = `
+                <div class="alert ${alertClass}">${message}</div>
+            `;
+        }
+
+        // 初始化
+        window.onload = function() {
+            loadPrompts();
+        };
+    </script>
+</body>
+</html>
