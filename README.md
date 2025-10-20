@@ -87,14 +87,26 @@ python3 llm_test_suite.py --prompt prompts/example_prompt.json --testset testset
 prompt-lab/
 ├── openrouter_client.py    # OpenRouter客户端（支持流式响应）
 ├── llm_test_suite.py        # 主测试框架
+├── report_server.py         # 报告查看服务器
+├── report_viewer.html       # Web报告查看器
+├── restart.sh               # 服务重启脚本
 ├── prompts/                 # Prompt配置文件目录
-│   └── example_prompt.json  # 示例prompt配置
+│   ├── example_prompt.json  # 示例prompt配置
+│   └── task_breakdown_master.json  # 任务拆解prompt
 ├── testsets/                # 测试集目录
-│   └── example_testset.json # 示例测试集
+│   ├── example_testset.json # 示例测试集
+│   └── task_breakdown_testset.json # 任务拆解测试集
+├── schema/                  # JSON Schema定义
+│   ├── prompt_schema.json   # Prompt配置文件的Schema
+│   └── testset_schema.json  # Testset文件的Schema
 ├── reports/                 # 测试报告输出目录（自动创建）
+│   ├── index.json          # 报告索引（最近10个报告）
+│   ├── test_report_*.json  # JSON格式报告
+│   └── test_report_*.md    # Markdown格式报告
 ├── requirements.txt         # Python依赖
 ├── .env.example            # 环境变量示例
-└── README.md               # 本文档
+├── README.md               # 本文档
+└── VIEWER_USAGE.md         # 报告查看器使用指南
 ```
 
 ## 核心模块说明
@@ -159,6 +171,74 @@ prompt-lab/
 - 统计摘要
 - 分数分布
 - 详细的测试结果
+
+## 报告查看器
+
+本项目提供了一个Web界面的报告查看器，可以更直观地查看测试结果。
+
+### 启动报告服务
+
+```bash
+# 启动服务器
+python3 report_server.py
+
+# 或使用重启脚本
+./restart.sh
+```
+
+服务器将在 `http://localhost:8888` 启动。
+
+### 查看报告
+
+打开浏览器访问：
+```
+http://localhost:8888/report_viewer.html
+```
+
+报告查看器功能：
+- 📋 左侧边栏显示最近10个测试报告
+- 📊 统计卡片展示总览信息
+- 📈 分数分布图表可视化
+- 📝 详细测试结果表格
+- 🔄 支持手动上传JSON报告文件
+
+详细使用说明请参考：[VIEWER_USAGE.md](VIEWER_USAGE.md)
+
+## JSON Schema定义
+
+项目使用JSON Schema定义配置文件格式，确保文件结构正确性。
+
+### Prompt配置文件Schema
+
+位置：`schema/prompt_schema.json`
+
+必需字段：
+- `name`: 字符串，prompt的唯一标识
+- `description`: 字符串，prompt的描述
+- `system_prompt`: 字符串，系统提示词内容
+- `model`: 字符串，使用的模型（OpenRouter格式）
+
+可选字段：
+- `temperature`: 数字（0-2），生成温度，默认0.7
+- `max_tokens`: 整数，最大token数，默认4096
+
+### Testset文件Schema
+
+位置：`schema/testset_schema.json`
+
+必需字段：
+- `tests`: 数组，包含测试用例
+
+每个测试用例包含：
+- `id`: 字符串，测试用例ID（格式：test_XXX）
+- `input`: 字符串，输入内容
+- `validation_requirements`: 字符串，验证要求
+
+可选字段：
+- `expected_output`: 字符串，期望输出
+- `tags`: 字符串数组，标签
+
+您可以使用这些Schema文件来验证配置文件的正确性，或在IDE中获得智能提示。
 
 ## 高级功能
 

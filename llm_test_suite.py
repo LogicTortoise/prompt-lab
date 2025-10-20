@@ -351,10 +351,54 @@ class ReportGenerator:
         markdown_path = report_path.with_suffix('.md')
         self._generate_markdown_report(report, markdown_path)
 
+        # 更新报告索引
+        self._update_report_index(report_filename, report)
+
         logger.info(f"Report saved to {report_path}")
         logger.info(f"Markdown report saved to {markdown_path}")
 
         return str(report_path)
+
+    def _update_report_index(self, filename: str, report: Dict):
+        """
+        更新报告索引文件
+
+        Args:
+            filename: 报告文件名
+            report: 报告内容
+        """
+        index_path = self.output_dir / "index.json"
+
+        # 读取现有索引
+        if index_path.exists():
+            with open(index_path, 'r', encoding='utf-8') as f:
+                index = json.load(f)
+        else:
+            index = {"reports": []}
+
+        # 添加新报告信息
+        report_info = {
+            "filename": filename,
+            "testset_name": report['metadata']['testset_name'],
+            "timestamp": report['metadata']['timestamp'],
+            "model": report['metadata']['model'],
+            "total_tests": report['summary']['total_tests'],
+            "successful_tests": report['summary']['successful_tests'],
+            "average_score": report['summary']['average_score'],
+            "created_at": datetime.now().isoformat()
+        }
+
+        # 添加到列表开头
+        index["reports"].insert(0, report_info)
+
+        # 只保留最近10个报告
+        index["reports"] = index["reports"][:10]
+
+        # 保存索引文件
+        with open(index_path, 'w', encoding='utf-8') as f:
+            json.dump(index, f, indent=2, ensure_ascii=False)
+
+        logger.info(f"Updated report index with {len(index['reports'])} reports")
 
     def _generate_markdown_report(self, report: Dict, output_path: Path):
         """生成Markdown格式的报告"""

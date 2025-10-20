@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Testset Schema",
+  "description": "Schema for LLM test set files",
+  "type": "object",
+  "required": ["tests"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Name of the test set (deprecated, use testset_name instead)",
+      "examples": ["basic_capabilities_test"]
+    },
+    "testset_name": {
+      "type": "string",
+      "description": "Unique identifier for the test set",
+      "examples": ["example_testset", "task_breakdown_testset"]
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description of what this test set covers",
+      "examples": ["Test basic capabilities of the AI assistant"]
+    },
+    "version": {
+      "type": "string",
+      "description": "Version of the test set (semantic versioning recommended)",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "examples": ["1.0.0"]
+    },
+    "tests": {
+      "type": "array",
+      "description": "Array of test cases",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "input", "validation_requirements"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for this test case",
+            "pattern": "^test_\\d+$",
+            "examples": ["test_001", "test_002"]
+          },
+          "input": {
+            "type": "string",
+            "description": "The input/prompt to send to the LLM",
+            "minLength": 1
+          },
+          "validation_requirements": {
+            "type": "string",
+            "description": "Requirements that the LLM response must meet to pass",
+            "minLength": 1
+          },
+          "expected_output": {
+            "type": "string",
+            "description": "Optional expected output for reference"
+          },
+          "tags": {
+            "type": "array",
+            "description": "Optional tags for categorizing the test",
+            "items": {
+              "type": "string"
+            },
+            "examples": [["programming", "python"], ["geography", "factual"]]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
