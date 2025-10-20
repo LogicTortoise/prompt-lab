@@ -488,8 +488,8 @@
                 return;
             }
 
-            promptList.innerHTML = prompts.map(prompt => `
-                <div class="prompt-item" onclick="selectPrompt('${prompt.filename}')">
+            promptList.innerHTML = prompts.map((prompt, index) => `
+                <div class="prompt-item" data-filename="${prompt.filename}" onclick="selectPrompt('${prompt.filename}', event)">
                     <div class="prompt-item-name">${prompt.name}</div>
                     <div class="prompt-item-desc">${prompt.description}</div>
                 </div>
@@ -497,7 +497,7 @@
         }
 
         // 选择prompt
-        async function selectPrompt(filename) {
+        async function selectPrompt(filename, evt) {
             try {
                 const response = await fetch(`${serverUrl}/api/prompt/${filename}`);
                 currentPrompt = await response.json();
@@ -507,7 +507,11 @@
                 document.querySelectorAll('.prompt-item').forEach(item => {
                     item.classList.remove('selected');
                 });
-                event.target.closest('.prompt-item').classList.add('selected');
+                if (evt) {
+                    evt.target.closest('.prompt-item').classList.add('selected');
+                } else {
+                    document.querySelector(`[data-filename="${filename}"]`).classList.add('selected');
+                }
 
                 // 显示详情
                 await displayPromptDetails(currentPrompt);

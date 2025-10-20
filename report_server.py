@@ -45,11 +45,11 @@ class CORSRequestHandler(http.server.SimpleHTTPRequestHandler):
         elif self.path == '/api/prompts':
             self.send_prompts_list()
         elif self.path.startswith('/api/prompt/'):
-            self.send_prompt_content(self.path[13:])  # 去掉 /api/prompt/ 前缀
+            self.send_prompt_content(self.path[12:])  # 去掉 /api/prompt/ 前缀
         elif self.path == '/api/testsets':
             self.send_testsets_list()
         elif self.path.startswith('/api/testset/'):
-            self.send_testset_content(self.path[14:])  # 去掉 /api/testset/ 前缀
+            self.send_testset_content(self.path[13:])  # 去掉 /api/testset/ 前缀
         elif self.path.startswith('/api/reports/by-prompt/'):
             prompt_name = self.path[23:]  # 去掉 /api/reports/by-prompt/ 前缀
             self.send_reports_by_prompt(prompt_name)
@@ -216,9 +216,9 @@ class CORSRequestHandler(http.server.SimpleHTTPRequestHandler):
     def do_POST(self):
         """处理POST请求"""
         if self.path.startswith('/api/prompt/'):
-            self.save_prompt(self.path[13:])
+            self.save_prompt(self.path[12:])
         elif self.path.startswith('/api/testset/'):
-            self.save_testset(self.path[14:])
+            self.save_testset(self.path[13:])
         else:
             self.send_error(404, f"Endpoint not found: {self.path}")
 
