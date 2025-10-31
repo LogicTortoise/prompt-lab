@@ -118,10 +118,15 @@ class OpenRouterClient:
             )
             response.raise_for_status()
 
+            # 确保响应编码为UTF-8
+            response.encoding = 'utf-8'
+
             buffer = ""
-            for chunk in response.iter_content(chunk_size=1024, decode_unicode=True):
-                if chunk:
-                    buffer += chunk
+            # 使用 iter_lines 而不是 iter_content，它能正确处理 UTF-8 编码
+            for line in response.iter_lines(decode_unicode=True):
+                if line:
+                    line += '\n'  # iter_lines会移除换行符，需要加回来
+                    buffer += line
 
                     # 处理缓冲区中的完整行
                     while '\n' in buffer:

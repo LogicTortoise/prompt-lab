@@ -15,6 +15,26 @@ REPORTS_DIR = "reports"
 PROMPTS_DIR = "prompts"
 TESTSETS_DIR = "testsets"
 
+def extract_base_name(name):
+    """
+    提取文件的基础名称，移除后缀标识
+    例如:
+        task_breakdown_master.json -> task_breakdown
+        task_breakdown_testset.json -> task_breakdown
+        helpful_assistant.json -> helpful_assistant
+    """
+    # 移除 .json 后缀
+    if name.endswith('.json'):
+        name = name[:-5]
+
+    # 移除常见的后缀标识
+    suffixes = ['_prompt', '_master', '_assistant', '_testset', '_test']
+    for suffix in suffixes:
+        if name.endswith(suffix):
+            return name[:-len(suffix)]
+
+    return name
+
 class CORSRequestHandler(http.server.SimpleHTTPRequestHandler):
     """支持CORS的HTTP请求处理器"""
 
@@ -193,7 +213,10 @@ class CORSRequestHandler(http.server.SimpleHTTPRequestHandler):
         with open(index_path, 'r', encoding='utf-8') as f:
             index = json.load(f)
 
-        # 过滤出匹配的报告（通过文件名匹配prompt名称）
+        # 提取prompt的基础名称
+        prompt_base_name = extract_base_name(prompt_name)
+
+        # 过滤出匹配的报告（基于基础名称匹配）
         filtered_reports = []
         for report_info in index.get("reports", []):
             # 尝试从报告文件中读取完整信息
@@ -202,9 +225,40 @@ class CORSRequestHandler(http.server.SimpleHTTPRequestHandler):
                 try:
                     with open(report_path, 'r', encoding='utf-8') as rf:
                         report_data = json.load(rf)
-                        # 检查prompt名称是否匹配
-                        if report_data.get("metadata", {}).get("prompt_file") == prompt_name:
-                            filtered_reports.append(report_info)
+                        metadata = report_data.get("metadata", {})
+
+                        # 方法1: 通过prompt_file匹配
+                        prompt_file = metadata.get("prompt_file", "")
+                        if prompt_file:
+                            prompt_file_base = extract_base_name(prompt_file)
+                            if prompt_file_base == prompt_base_name:
+                                filtered_reports.append(report_info)
+                                continue
+
+                        # 方法2: 通过testset_file匹配
+                        testset_file = metadata.get("testset_file", "")
+                        if testset_file:
+                            testset_base = extract_base_name(testset_file)
+                            if testset_base == prompt_base_name:
+                                filtered_reports.append(report_info)
+                                continue
+
+                        # 方法3: 通过报告文件名匹配 (test_report_{base_name}_*.json)
+                        report_filename = report_info["filename"]
+                        if report_filename.startswith("test_report_"):
+                            # 提取报告中的基础名称部分
+                            # test_report_task_breakdown_testset_20251020_002647.json
+                            # -> task_breakdown_testset -> task_breakdown
+                            parts = report_filename[12:].split('_')  # 去掉 "test_report_"
+                            if len(parts) >= 2:
+                                # 尝试从文件名中提取基础名称
+                                for i in range(len(parts), 0, -1):
+                                    name_part = '_'.join(parts[:i])
+                                    name_base = extract_base_name(name_part)
+                                    if name_base == prompt_base_name:
+                                        filtered_reports.append(report_info)
+                                        break
+
                 except Exception as e:
                     print(f"Error reading report {report_info['filename']}: {e}")
 

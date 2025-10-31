@@ -580,6 +580,14 @@
             `;
         }
 
+        // 提取基础名称（去掉prompt/testset/master等后缀）
+        function extractBaseName(name) {
+            // 去掉常见后缀，得到基础名称
+            return name
+                .replace(/_(prompt|master|assistant)$/i, '')
+                .replace(/\.json$/i, '');
+        }
+
         // 加载testsets
         async function loadTestsetsForPrompt(promptName) {
             try {
@@ -587,11 +595,18 @@
                 const data = await response.json();
                 allTestsets = data.testsets || [];
 
-                // 过滤出与当前prompt名称匹配的testsets
-                const matchingTestsets = allTestsets.filter(ts =>
-                    ts.filename.includes(promptName.replace(/_/g, '_')) ||
-                    ts.name.includes(promptName)
-                );
+                // 提取prompt的基础名称
+                const promptBaseName = extractBaseName(promptName);
+
+                // 基于基础名称匹配testsets
+                // 规则：testset的文件名应该以 {base_name}_testset 或 {base_name}_test 开头
+                const matchingTestsets = allTestsets.filter(ts => {
+                    const testsetBaseName = extractBaseName(ts.name);
+
+                    // 精确匹配：testset的基础名称应该与prompt的基础名称一致
+                    return testsetBaseName === promptBaseName ||
+                           ts.filename.startsWith(promptBaseName + '_');
+                });
 
                 displayTestsets(matchingTestsets);
             } catch (error) {
